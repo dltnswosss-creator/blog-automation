@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import type { BlogPost } from '@/lib/types';
-import { PILLAR_LABELS, PILLAR_COLORS } from '@/lib/types';
+import { pillarLabel, pillarColor } from '@/lib/types';
 
 function renderMarkdown(text: string): string {
   return text
@@ -42,8 +42,8 @@ export default function PostPreview({ post }: { post: BlogPost }) {
       <div className="bg-gray-50 px-4 py-3 border-b border-gray-200">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${PILLAR_COLORS[post.pillar]}`}>
-              {PILLAR_LABELS[post.pillar]}
+            <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${pillarColor(post.pillar)}`}>
+              {pillarLabel(post.pillar)}
             </span>
             <span className="text-xs text-gray-400">{post.charCount.toLocaleString()}자</span>
             {post.charCount >= 1500 ? (

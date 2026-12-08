@@ -2,32 +2,68 @@
 
 import { useState } from 'react';
 import type { Pillar, BlogPost } from '@/lib/types';
-import { PILLAR_LABELS, PILLAR_COLORS } from '@/lib/types';
+import { PILLARS, PILLAR_LABELS, PILLAR_COLORS } from '@/lib/types';
 import { savePost } from '@/lib/storage';
 import PostPreview from './PostPreview';
 
 const PILLAR_DESCRIPTIONS: Record<Pillar, string> = {
-  daily: '트레이닝 현장, 하루 일과, 트레이너로서의 생각 · Know/Like 단계',
-  member: '회원 변화 여정, 비포&애프터, 극복 에피소드 · Like/Trust 단계',
-  health: '운동 과학, 건강 정보, 실용적인 피트니스 팁 · Know/Trust 단계',
+  studio: '이음PT가 어떤 곳인지 — 철학, 공간·시설, 위치',
+  trainer: '대표 트레이너 이순재 소개, 트레이너로서의 생각·에피소드',
+  pt: '1:1 PT 프로그램 안내 — 대상, 첫 수업, 비용, 혜택, 무료 체험',
+  health: '근거 기반 운동·건강 정보 (논문 요약을 메모에 붙여넣기)',
+  member: '회원님 변화 스토리 (실제 소재를 메모에 꼭 적어주세요)',
+  news: '오픈·이벤트·휴무 등 공지와 소식',
 };
 
 const TOPIC_EXAMPLES: Record<Pillar, string[]> = {
-  daily: [
-    '3:1 그룹PT 세션에서 있었던 일',
-    '오늘 새벽 첫 회원 트레이닝 이야기',
-    '트레이너가 되기까지의 이야기',
+  studio: [
+    '이음PT는 어떤 곳인가요? 구리 수택동 1:1 PT 스튜디오',
+    '이음PT라는 이름에 담은 의미',
+    '이음PT 공간과 시설 둘러보기',
   ],
-  member: [
-    '3개월 만에 체지방 10% 감량한 직장인 사례',
-    '무릎 통증이 있던 60대 회원의 변화',
-    '운동을 3번 포기했다가 다시 시작한 20대 이야기',
+  trainer: [
+    '트레이너 7년 차가 1:1 PT샵을 여는 이유',
+    '수료증보다 회원님 얼굴을 먼저 보게 된 이야기',
+    '첫 수업에서 바로 운동부터 시키지 않는 이유',
+  ],
+  pt: [
+    '구리 1:1 PT 안내 — 헬스장이 부담스러웠던 분께',
+    '거북목·굽은 등 체형교정 1:1 PT',
+    '어깨·허리 통증이 있어도 운동할 수 있을까요?',
   ],
   health: [
-    '유산소 vs 무산소, 뭘 먼저 해야 할까?',
-    '스쿼트 무릎 나간다는 말이 사실일까?',
+    '거북목, 스트레칭만으로 좋아질까?',
+    '스쿼트 하면 무릎 나간다는 말, 사실일까?',
     '단백질 하루 얼마나 먹어야 할까?',
   ],
+  member: [
+    '거북목이 있던 회원님의 자세 변화',
+    '허리 통증 때문에 운동을 포기했던 40대 회원님',
+    '운동을 세 번 포기했다가 다시 시작한 이야기',
+  ],
+  news: [
+    '이음PT 12월 14일 오픈 — 선착순 20분 회당 55,000원',
+    '1:1 PT 무료 체험 이벤트 안내 (1월 31일까지)',
+    '연말연시 운영시간 안내',
+  ],
+};
+
+const MEMO_LABELS: Record<Pillar, string> = {
+  studio: '소개하고 싶은 내용 / 메모',
+  trainer: '하고 싶은 이야기 / 에피소드',
+  pt: '강조할 프로그램 / 메모',
+  health: '논문·연구 요약 / 메모',
+  member: '회원 스토리 소재',
+  news: '공지 내용 (날짜·조건 등)',
+};
+
+const MEMO_PLACEHOLDERS: Record<Pillar, string> = {
+  studio: '공간 특징, 이름의 의미, 넣고 싶은 포인트 등을 적어주세요.',
+  trainer: '실제 있었던 에피소드나 생각을 자유롭게 적어주세요. 이 내용이 글의 뼈대가 됩니다.',
+  pt: '특히 강조하고 싶은 대상·프로그램·혜택을 적어주세요. 가격 정보는 lib/brand.ts 기준으로 자동 반영됩니다.',
+  health: '논문이나 연구 내용을 요약해서 붙여넣으세요. 이 내용을 토대로 글을 작성합니다.',
+  member: '회원님의 나이대, 처음 고민, 진행한 운동, 기간, 실제 변화(수치) 등을 적어주세요. 없는 내용은 만들지 않습니다.',
+  news: '날짜, 대상, 조건, 신청 방법 등 공지할 내용을 정확히 적어주세요.',
 };
 
 export default function GenerateClient() {
@@ -70,7 +106,7 @@ export default function GenerateClient() {
       <div>
         <h1 className="text-2xl font-bold text-gray-900">새 블로그 글 생성</h1>
         <p className="text-sm text-gray-500 mt-1">
-          Hook/Story/Offer 구조 + 네이버 SEO 최적화로 자동 작성됩니다
+          이음PT 블로그(blog.naver.com/eumpt) 카테고리별 맞춤 작성 + 네이버 SEO 최적화
         </p>
       </div>
 
@@ -80,10 +116,10 @@ export default function GenerateClient() {
           {/* 필라 선택 */}
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-2">
-              콘텐츠 필라
+              블로그 카테고리
             </label>
             <div className="space-y-2">
-              {(Object.keys(PILLAR_LABELS) as Pillar[]).map((p) => (
+              {PILLARS.map((p) => (
                 <button
                   key={p}
                   onClick={() => setPillar(p)}
@@ -149,18 +185,14 @@ export default function GenerateClient() {
           {/* 메모 */}
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-1">
-              {pillar === 'health' ? '논문·연구 요약 / 메모' : '실제 에피소드 / 메모'}{' '}
+              {MEMO_LABELS[pillar]}{' '}
               <span className="text-xs font-normal text-gray-400">(선택)</span>
             </label>
             <textarea
               value={memo}
               onChange={(e) => setMemo(e.target.value)}
-              rows={4}
-              placeholder={
-                pillar === 'health'
-                  ? '논문이나 연구 내용을 요약해서 붙여넣으세요. 이 내용을 토대로 블로그 글을 작성합니다.'
-                  : '실제 있었던 에피소드, 회원 이야기, 넣고 싶은 포인트 등을 자유롭게 적어주세요.'
-              }
+              rows={6}
+              placeholder={MEMO_PLACEHOLDERS[pillar]}
               className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 resize-none"
             />
           </div>

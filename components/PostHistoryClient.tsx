@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import type { BlogPost, Pillar } from '@/lib/types';
-import { PILLAR_LABELS, PILLAR_COLORS } from '@/lib/types';
+import { PILLARS, PILLAR_LABELS, pillarLabel, pillarColor } from '@/lib/types';
 import { getAllPosts, deletePost } from '@/lib/storage';
 import PostPreview from './PostPreview';
 
@@ -28,7 +28,7 @@ export default function PostHistoryClient() {
     return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
   }
 
-  const pillars: (Pillar | 'all')[] = ['all', 'daily', 'member', 'health'];
+  const pillars: (Pillar | 'all')[] = ['all', ...PILLARS];
   const filterLabels: Record<Pillar | 'all', string> = { all: '전체', ...PILLAR_LABELS };
 
   return (
@@ -46,7 +46,7 @@ export default function PostHistoryClient() {
         </a>
       </div>
 
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         {pillars.map((p) => (
           <button
             key={p}
@@ -85,9 +85,9 @@ export default function PostHistoryClient() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1.5">
                       <span
-                        className={`text-xs font-semibold px-2 py-0.5 rounded-full shrink-0 ${PILLAR_COLORS[post.pillar]}`}
+                        className={`text-xs font-semibold px-2 py-0.5 rounded-full shrink-0 ${pillarColor(post.pillar)}`}
                       >
-                        {PILLAR_LABELS[post.pillar]}
+                        {pillarLabel(post.pillar)}
                       </span>
                       <span className="text-xs text-gray-400">{formatDate(post.createdAt)}</span>
                     </div>
